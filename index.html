@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BROKEN DOLL | Project G0249</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="menu-screen" class="screen active">
+      <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+      <div class="horror-vignette"></div>
+      <div class="film-grain"></div>
+
+      <div class="menu-container">
+        <div class="project-tag">PROJECT G0249 &bull; 2D HORROR ADVENTURE</div>
+        <h1 class="game-title" data-text="BROKEN DOLL">
+          <span class="title-broken">BROKEN</span>
+          <span class="title-doll">DOLL</span>
+        </h1>
+        <p class="game-subtitle">Find the missing pieces. Survive the dark. Do not let it catch you.</p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="horror-btn primary" type="button">
+            <span class="btn-icon">&#9654;</span> PLAY GAME
+          </button>
+          <button id="btn-levels" class="horror-btn" type="button">
+            <span class="btn-icon">&#9776;</span> LEVEL SELECTION
+          </button>
+          <button id="btn-howto" class="horror-btn" type="button">
+            <span class="btn-icon">?</span> HOW TO PLAY
+          </button>
+          <button id="btn-sound-menu" class="horror-btn" type="button">
+            <span class="btn-icon" id="menu-sound-icon">&#128266;</span>
+            <span id="menu-sound-label">SOUND: ON</span>
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span>Controls: WASD / Arrows to Move &bull; P to Pause &bull; R to Restart</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION MODAL ==================== -->
+    <section id="level-screen" class="screen modal-screen">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <h2>SELECT HAUNTED LOCATION</h2>
+          <button id="btn-close-levels" class="close-btn" type="button" aria-label="Close Level Selection">&times;</button>
+        </div>
+        <p class="modal-desc">Complete each cursed location to unlock the next nightmare.</p>
+
+        <div id="level-cards-grid" class="level-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-reset-progress" class="horror-btn subtle small" type="button">Reset Unlock Progress</button>
+          <button id="btn-back-from-levels" class="horror-btn small" type="button">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <section id="howto-screen" class="screen modal-screen">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>HOW TO PLAY</h2>
+          <button id="btn-close-howto" class="close-btn" type="button" aria-label="Close How To Play">&times;</button>
+        </div>
+
+        <div class="howto-sections">
+          <div class="howto-block">
+            <h3>SURVIVOR CONTROLS</h3>
+            <div class="controls-grid">
+              <div class="control-item"><kbd>W</kbd> / <kbd>&uarr;</kbd><span>Move Up</span></div>
+              <div class="control-item"><kbd>S</kbd> / <kbd>&darr;</kbd><span>Move Down</span></div>
+              <div class="control-item"><kbd>A</kbd> / <kbd>&larr;</kbd><span>Move Left</span></div>
+              <div class="control-item"><kbd>D</kbd> / <kbd>&rarr;</kbd><span>Move Right</span></div>
+              <div class="control-item"><kbd>P</kbd><span>Pause / Resume Game</span></div>
+              <div class="control-item"><kbd>R</kbd><span>Restart Current Level</span></div>
+            </div>
+          </div>
+
+          <div class="howto-block">
+            <h3>OBJECTIVE &amp; SURVIVAL</h3>
+            <ul>
+              <li>Explore each dark haunted map using your flashlight to locate all missing <strong>Doll Parts</strong>.</li>
+              <li>Walk directly onto a glowing doll part to automatically collect it.</li>
+              <li>Avoid the roaming <strong>Horror Creature</strong>. If it spots you, it will chase you! Break line of sight behind walls or rooms to escape until it returns to patrol.</li>
+              <li>If the creature catches you, or your health/timer hits zero, it is <strong>GAME OVER</strong>.</li>
+              <li>In Level 2, collect the <strong>Doll Key</strong> to unlock sealed doors. In Level 3, ride moving platforms and time your path through shifting factory gates.</li>
+              <li>Once all parts are collected, reach the unlocked <strong>Exit Door</strong> to escape!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-back-from-howto" class="horror-btn primary small" type="button">Got It</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="screen">
+      <div class="game-layout">
+        <!-- Top HUD -->
+        <header id="game-hud" class="hud-bar">
+          <div class="hud-group hud-left">
+            <div class="hud-pill level-pill">
+              <span id="hud-level-name">LEVEL 1: THE ABANDONED BEDROOM</span>
+              <span id="hud-difficulty" class="diff-badge diff-easy">EASY</span>
+            </div>
+            <div class="hud-pill health-pill">
+              <span class="hud-label">HEALTH</span>
+              <div class="health-bar-track">
+                <div id="hud-health-fill" class="health-bar-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-health-text">100%</span>
+            </div>
+          </div>
+
+          <div class="hud-group hud-center">
+            <div class="hud-pill timer-pill" id="hud-timer-pill">
+              <span class="hud-label">TIME</span>
+              <span id="hud-timer">NO LIMIT</span>
+            </div>
+            <div class="hud-pill parts-pill">
+              <span class="hud-label">PARTS</span>
+              <span id="hud-parts-count">0 / 3</span>
+              <span class="hud-sep">|</span>
+              <span class="hud-label">LEFT</span>
+              <span id="hud-parts-remaining">3</span>
+            </div>
+          </div>
+
+          <div class="hud-group hud-right">
+            <button id="btn-hud-sound" class="hud-btn" type="button" title="Toggle Sound">
+              <span id="hud-sound-text">SOUND: ON</span>
+            </button>
+            <button id="btn-hud-pause" class="hud-btn" type="button" title="Pause (P)">PAUSE</button>
+            <button id="btn-hud-restart" class="hud-btn" type="button" title="Restart (R)">RESTART</button>
+            <button id="btn-hud-menu" class="hud-btn danger" type="button" title="Main Menu">MENU</button>
+          </div>
+        </header>
+
+        <!-- Canvas Viewport -->
+        <main class="canvas-wrapper">
+          <canvas id="game-canvas" width="960" height="580" tabindex="0"></canvas>
+
+          <!-- Floating Prompts & Notifications -->
+          <div id="interact-prompt" class="interact-prompt hidden"></div>
+
+          <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+          <div id="danger-border" class="danger-border hidden"></div>
+
+          <!-- Bottom Collectible Tracker Bar -->
+          <div id="collectibles-bar" class="collectibles-bar">
+            <!-- Populated dynamically with item slots -->
+          </div>
+        </main>
+      </div>
+
+      <!-- ==================== PAUSE OVERLAY ==================== -->
+      <div id="pause-overlay" class="game-overlay hidden">
+        <div class="overlay-card">
+          <h2>GAME PAUSED</h2>
+          <p class="overlay-sub">Catch your breath... something is still listening in the dark.</p>
+          <div class="overlay-buttons">
+            <button id="btn-resume" class="horror-btn primary" type="button">RESUME GAME</button>
+            <button id="btn-pause-restart" class="horror-btn" type="button">RESTART LEVEL</button>
+            <button id="btn-pause-menu" class="horror-btn danger" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GAME OVER OVERLAY ==================== -->
+      <div id="gameover-overlay" class="game-overlay hidden">
+        <div class="overlay-card danger-card">
+          <h2 class="gameover-title">GAME OVER</h2>
+          <p id="gameover-reason" class="overlay-sub">The horror creature caught you in the dark.</p>
+          <div class="overlay-stats">
+            <div>Level: <strong id="go-level">1</strong></div>
+            <div>Parts Collected: <strong id="go-parts">0 / 3</strong></div>
+          </div>
+          <div class="overlay-buttons">
+            <button id="btn-retry" class="horror-btn primary" type="button">RESTART LEVEL</button>
+            <button id="btn-go-menu" class="horror-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LEVEL COMPLETE OVERLAY ==================== -->
+      <div id="levelcomplete-overlay" class="game-overlay hidden">
+        <div class="overlay-card success-card">
+          <div class="unlock-badge" id="lc-unlock-badge">NEXT LEVEL UNLOCKED</div>
+          <h2 id="lc-title">LEVEL 1 COMPLETED!</h2>
+          <p id="lc-message" class="overlay-sub">You gathered every piece and escaped the room.</p>
+          <div class="overlay-stats">
+            <div>Time Taken: <strong id="lc-time">00:45</strong></div>
+            <div>Parts Found: <strong id="lc-parts">3 / 3</strong></div>
+          </div>
+          <div class="overlay-buttons">
+            <button id="btn-next-level" class="horror-btn primary" type="button">NEXT LEVEL</button>
+            <button id="btn-lc-replay" class="horror-btn" type="button">REPLAY LEVEL</button>
+            <button id="btn-lc-menu" class="horror-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== FINAL VICTORY OVERLAY ==================== -->
+      <div id="victory-overlay" class="game-overlay hidden">
+        <div class="overlay-card victory-card">
+          <div class="unlock-badge">ALL 3 LEVELS COMPLETED</div>
+          <h2 class="victory-title">YOU COMPLETED BROKEN DOLL!</h2>
+          <p class="overlay-sub">
+            You reassembled the cursed doll, survived the bedroom, the haunted mansion, and the cursed factory, and escaped alive.
+          </p>
+          <div class="victory-summary">
+            <div class="victory-stat">
+              <span>Total Completion Time</span>
+              <strong id="victory-total-time">00:00</strong>
+            </div>
+            <div class="victory-levels-list">
+              <div class="v-lvl">&#10004; Level 1 &ndash; The Abandoned Bedroom (Easy)</div>
+              <div class="v-lvl">&#10004; Level 2 &ndash; The Haunted Mansion (Medium)</div>
+              <div class="v-lvl">&#10004; Level 3 &ndash; The Cursed Doll Factory (Hard)</div>
+            </div>
+          </div>
+          <div class="overlay-buttons">
+            <button id="btn-play-again" class="horror-btn primary" type="button">PLAY AGAIN</button>
+            <button id="btn-victory-menu" class="horror-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
