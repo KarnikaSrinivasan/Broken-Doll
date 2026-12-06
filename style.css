@@ -18,7 +18,7 @@
   --font-display: 'Georgia', 'Times New Roman', serif;
   --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
-
+ 
 * {
   box-sizing: border-box;
   margin: 0;
